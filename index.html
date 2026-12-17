@@ -107,7 +107,12 @@ body.ending header{position:absolute;inset:0 5% auto;height:0;z-index:5}
 .ending #starEnd.sent svg{animation:ascend 1.8s ease-in forwards}
 @keyframes ascend{20%{transform:scale(1.35);filter:drop-shadow(0 0 17px #fff)}100%{transform:translateY(-48vh) rotate(110deg) scale(.12);opacity:0}}
 @media(max-width:560px){#deckEnd{height:min(38vw,21vh)}#exitLinks{margin-top:16px}#exitLinks button{font-size:15px;padding:8px 13px}}
-@media(prefers-reduced-motion:reduce){#deckEnd .faceEnd,#starEnd.sent svg{visibility:hidden}}#share{font-size:16px}#shareNote:empty{display:none}#shareNote{font-size:16px}#exitLinks{margin-top:32px}#closingNote{padding-top:19px}</style><body class="intro"><div id="sky" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="clearGlow" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 0 0.01 0.04 0.18 0.74 1"/></feComponentTransfer></filter></svg><header><button id="sound"></button><button id="return"></button><div id="portrait"><img id="muse" alt=""></div><div id="copy"><h1 aria-label="Arcana"><svg aria-hidden="true" viewBox="100 532 700 158" fill="url(#gold)"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#e4b576"/><stop offset=".44" stop-color="#fff0c6"/><stop offset="1" stop-color="#d89f5b"/></linearGradient>
+@media(prefers-reduced-motion:reduce){#deckEnd .faceEnd,#starEnd.sent svg{visibility:hidden}}#share{font-size:16px}#shareNote:empty{display:none}#shareNote{font-size:16px}#exitLinks{margin-top:32px}#closingNote{padding-top:19px}</style><style>
+#hint span.phase{display:block;max-width:56ch;margin:16px auto 12px;text-align:center;text-wrap:balance}
+#hint .phase small{margin:0 auto 9px;letter-spacing:.14em;font-size:.78em}
+#hint .phase em{line-height:1.46;margin:0 auto}
+#hint .phase strong{margin:10px auto 0;line-height:1.38}
+</style><body class="intro"><div id="sky" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="clearGlow" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 0 0.01 0.04 0.18 0.74 1"/></feComponentTransfer></filter></svg><header><button id="sound"></button><button id="return"></button><div id="portrait"><img id="muse" alt=""></div><div id="copy"><h1 aria-label="Arcana"><svg aria-hidden="true" viewBox="100 532 700 158" fill="url(#gold)"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#e4b576"/><stop offset=".44" stop-color="#fff0c6"/><stop offset="1" stop-color="#d89f5b"/></linearGradient>
 <path id="star" d="M0-18 Q1-1 12 0 Q1 1 0 18 Q-1 1-12 0 Q-1-1 0-18"/>
 <path id="A" fill-rule="evenodd" d="M0 100V98Q8 98 12 88L49-2H52L89 88Q93 98 101 98V100H65V98Q79 98 74 87L65 65H26L17 88Q13 98 27 98V100ZM28 60H63L46 17Z"/>
 <path id="R" d="M0 0H41C82 0 85 39 51 51L78 87Q87 98 96 99V101Q74 102 65 92L37 54H25V88Q25 98 36 98V100H0V98Q11 98 11 88V12Q11 2 0 2ZM25 5V49C67 56 68-2 25 5Z" fill-rule="evenodd"/>
@@ -237,6 +242,9 @@ let m=pace(ids.at(-2)),n=pace(ids.at(-1));
 let link=m*n<0?(m<0?'A pause can prepare you for action. What would tell you it is time to move?':'After the first impulse, pause to see what changed before taking another step.'):m*n>0?(m>0?'Both cards suggest movement. Finish one action before starting another.':'Both cards invite reflection. Notice what still matters tomorrow.'):(ids.at(-1)<22?'Consider what would still feel right several months from now.':['Notice how this choice affects your relationships.','What conversation might bring clarity?','Make room for this in your daily routine.','Choose one small experiment to test the idea.'][Math.floor((ids.at(-1)-22)/14)]);
 return '<h2>The thread of your reading</h2><p>'+(ids.length===2?a+' invites you to '+x+'. To bring that theme into daily life, '+b+' suggests a practical step. Try to '+y+'.':a+' suggests that in the past you needed to '+x+'. Now '+b+' invites you to '+y+'. One possible path with '+c+' is to '+z+'.')+'</p><p>'+link+'</p><p>How could learning to '+(z?x:y)+' help you '+(z||x)+'?</p>'
 }
+function phaseHint(phase,intent,action){
+return '<span class="phase"><small>✧ '+phase+'</small><em>'+intent+'</em><strong>'+action+'</strong></span>'
+}
 function enRender(){
 document.documentElement.lang='en';$('#muse').alt='Curls and braids in the moonlight';
 $('nav').innerHTML=['A Sign','The Unseen & the Seen','Past · Present · Future'].map((l,i)=>'<button class="'+(mode===i+1?'on':'')+'" onclick="start('+(i+1)+')">'+l+'</button>').join('');
@@ -245,7 +253,7 @@ const k=chosen.length,done=k===mode,labels=[[],['Your card'],['The Unseen — En
 let hint='Tap a card to enlarge it';
 if(!done&&mode===1)hint='Take a deep breath and choose a card for guidance on your day or a particular situation.';
 if(mode===2)hint=done?'Read the cards together. What action feels right for the energy you recognise in your situation?<small>Tap a card to enlarge it</small>':(k?'<img id="hiddenCard" alt="" src="'+pics[78]+'">':'')+'<span class="pair"><small>'+(k+1)+' / 2　'+labels[k]+'</small>'+(k?'Keep your situation in mind. Ask yourself “How can I turn this energy into action?”<strong>Choose a Minor Arcana card. It shows how this energy takes shape in everyday life and suggests a way to act on it.</strong>':'Think of a situation. Ask yourself “What do I need to understand?”<strong>Choose a Major Arcana card. It reveals the energy surrounding this situation, the hidden influences at work and the lesson that deserves your attention.</strong>')+'</span>';
-if(!done&&mode===3)hint=(k?'':'<em>Think about what you want to understand. It might be your journey, a particular situation or a connection with someone. Take a deep breath and let your intuition guide your choices.</em>')+'<small>✧ '+['Past','Present','Future'][k]+'</small>'+['Take a deep breath and focus on your life as a whole, a particular situation or a relationship.<strong>Choose the first card to explore the influences of the past.</strong>','Keep your intention in mind.<strong>Choose the second card to reveal the energies at work in the present.</strong>','Trust your intuition.<strong>Choose the last card to explore the paths that may open up ahead.</strong>'][k];
+if(!done&&mode===3)hint=phaseHint(['Past','Present','Future'][k],['Think about what you want to understand. It might be your journey, a particular situation or a connection with someone. Take a deep breath and let your intuition guide your choices.','Keep your intention in mind.','Trust your intuition.'][k],['Choose the first card to explore the influences of the past.','Choose the second card to reveal the energies at work in the present.','Choose the last card to explore the paths that may open up ahead.'][k]);
 $('#hint').innerHTML=hint;paintSpread(done,labels)
 }
 function render(){if(ru===2)return enRender();
@@ -260,15 +268,15 @@ if(!done&&mode===3){
 const step=chosen.length;
 const opening=t('Pense naquilo que deseja compreender. Pode ser sua jornada, uma situação ou um vínculo com alguém. Respire fundo e deixe que sua intuição guie suas escolhas.','Подумайте о том, что вам хочется понять. Это может быть ваш жизненный путь, конкретная ситуация или отношения с кем-то. Сделайте глубокий вдох и позвольте интуиции направлять ваш выбор.');
 const [phase,intent,action]=t([
-['Passado','Respire fundo e concentre-se na sua vida como um todo, em uma situação específica ou em um relacionamento.','Escolha a primeira carta para compreender as influências do passado.'],
+['Passado',opening,'Escolha a primeira carta para compreender as influências do passado.'],
 ['Presente','Mantenha sua intenção em mente.','Escolha a segunda carta para revelar as energias que atuam no momento presente.'],
 ['Futuro','Confie na sua intuição.','Escolha a última carta para explorar os possíveis caminhos que se abrem diante de você.']
 ],[
-['Прошлое','Сделайте глубокий вдох и сосредоточьтесь на своей жизни в целом, на конкретной ситуации или на отношениях с кем-то.','Выберите первую карту, чтобы понять, как прошлое влияет на вас.'],
+['Прошлое',opening,'Выберите первую карту, чтобы понять, как прошлое влияет на вас.'],
 ['Настоящее','Помните о том, что хотите понять.','Выберите вторую карту, чтобы узнать, какие энергии действуют в настоящий момент.'],
 ['Будущее','Доверьтесь своей интуиции.','Выберите последнюю карту, чтобы увидеть, какие пути могут открыться перед вами.']
 ])[step];
-$('#hint').innerHTML=(step===0?'<em>'+opening+'</em>':'')+'<small>✧ '+phase+'</small>'+intent+'<strong>'+action+'</strong>';
+$('#hint').innerHTML=phaseHint(phase,intent,action);
 }if(mode===2){
 const step=chosen.length;
 const prompts=[
@@ -282,7 +290,7 @@ $('#hint').innerHTML=step===2?prompts[2]+'<small>'+t('Toque em uma carta para am
 }
 paintSpread(done,labels)} function paintSpread(done,labels){endingWords(done);let spread=$('#spread');spread.innerHTML='';spread.style.display=done?'none':'';
 if(!done)pool.slice(0,12).forEach((id,i)=>{let b=document.createElement('button'),k=i-5.5;b.style.cssText='--x:'+(-100*k)+'%;--y:'+(k*k)+'px;--r:'+(k*2)+'deg';b.innerHTML='<img src="'+pics[78]+'" alt="'+(ru===2?'Card ':t('Carta ','Карта '))+(i+1)+'">';b.onclick=()=>{if(!b.isConnected)return;chosen.push(id);draw()};spread.append(b)});
-$('#results').innerHTML=mode===2&&!done?'':chosen.map((id,i)=>'<article><small>'+labels[i]+'</small><img tabindex="0" onclick="zoom('+id+')" onkeydown="if(event.key===\'Enter\')this.click()" src="'+pics[id]+'" alt="'+card(id)[0]+'"><h2>'+card(id)[0]+'</h2>'+extended(id)+'</article>').join('');
+$('#results').innerHTML=!done?'':chosen.map((id,i)=>'<article><small>'+labels[i]+'</small><img tabindex="0" onclick="zoom('+id+')" onkeydown="if(event.key===\'Enter\')this.click()" src="'+pics[id]+'" alt="'+card(id)[0]+'"><h2>'+card(id)[0]+'</h2>'+extended(id)+'</article>').join('');
 $('#summary').innerHTML=done&&mode>1?combined(chosen):'';prepareFile()}function zoom(i){$('dialog img').src=pics[i];$('dialog').showModal()}
 $('dialog').onclick=()=>$('dialog').close();$('#lang').onchange=e=>{ru=e.target.selectedIndex;words();render()};$('#reset').onclick=()=>start(mode);const messages=[
 ['Leve consigo apenas aquilo que ressoa em seu coração.','Возьмите с собой лишь то, что отзывается в вашем сердце.','Carry only what resonates in your heart.'],
@@ -461,13 +469,13 @@ let braid=fade((685-x)/485)*fade((y-370)/44);
 let curls=Math.exp(-(((x-624)/92)**2+((y-397)/95)**2));
 let p=x*.004+y*.003+n*Math.PI/2;
 let a=clip.data[i*4+3]/255;
-d.data[4*i]=128+a*(17*braid*Math.sin(p)+31*curls*Math.cos(p));
-d.data[4*i+1]=128+a*(96*braid*Math.cos(p)+20*curls*Math.sin(p));
+d.data[4*i]=128+a*(17*braid*Math.sin(p)+36*curls*Math.cos(p));
+d.data[4*i+1]=128+a*(96*braid*Math.cos(p)+24*curls*Math.sin(p));
 d.data[4*i+3]=255}g.putImageData(d,0,0);
 node(filter,'feImage',{href:c.toDataURL(),x:'0%',y:'0%',width:'100%',height:'100%',preserveAspectRatio:'none',result:'field'+n});
 let m=node(filter,'feDisplacementMap',{in:n?'breeze':'clean',in2:'field'+n,xChannelSelector:'R',yChannelSelector:'G',scale:0,result:n?'final':'breeze'});
 let motion=matchMedia('(prefers-reduced-motion: reduce)');
-function resize(){let v=motion.matches?0:$('#muse').clientWidth*.019;m.replaceChildren();if(v)node(m,'animate',{attributeName:'scale',values:[0,v,0,-v,0].join(';'),calcMode:'spline',keySplines:Array(4).fill('.42 0 .58 1').join(';'),dur:n?'7.6s':'6.2s',repeatCount:'indefinite'})}
+function resize(){let v=motion.matches?0:$('#muse').clientWidth*.035;m.replaceChildren();if(v)node(m,'animate',{attributeName:'scale',values:[0,v,0,-v,0].join(';'),calcMode:'spline',keySplines:Array(4).fill('.42 0 .58 1').join(';'),dur:n?'7.6s':'6.2s',repeatCount:'indefinite'})}
 resize();window.addEventListener('resize',resize);motion.addEventListener('change',resize)
 }
 node(filter,'feComposite',{in:'clean',in2:'hairMask',operator:'out',result:'fixed'});
