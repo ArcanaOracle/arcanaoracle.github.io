@@ -109,9 +109,9 @@ body.ending header{position:absolute;inset:0 5% auto;height:0;z-index:5}
 @media(max-width:560px){#deckEnd{height:min(38vw,21vh)}#exitLinks{margin-top:16px}#exitLinks button{font-size:15px;padding:8px 13px}}
 @media(prefers-reduced-motion:reduce){#deckEnd .faceEnd,#starEnd.sent svg{visibility:hidden}}#share{font-size:16px}#shareNote:empty{display:none}#shareNote{font-size:16px}#exitLinks{margin-top:32px}#closingNote{padding-top:19px}</style><style>
 #hint span.phase{display:block;max-width:56ch;margin:16px auto 12px;text-align:center;text-wrap:balance}
-#hint .phase small{margin:0 auto 9px;letter-spacing:.14em;font-size:.78em}
-#hint .phase em{line-height:1.46;margin:0 auto}
-#hint .phase strong{margin:10px auto 0;line-height:1.38}
+#hint #hiddenCard{display:block;margin:10px auto 0;height:clamp(42px,7vh,64px)}#hint .phase small{text-transform:uppercase;margin:0 auto 9px;letter-spacing:.14em;font-size:.78em}
+#hint .phase > em{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic;font-size:.9em;line-height:1.46;color:#dfc494;letter-spacing:normal;text-shadow:none;-webkit-text-stroke:0;margin:0 auto}
+#hint .phase > strong{font-style:normal;font-size:1em;font-weight:400;margin:10px auto 0;line-height:1.38}
 </style><body class="intro"><div id="sky" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="clearGlow" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 0 0.01 0.04 0.18 0.74 1"/></feComponentTransfer></filter></svg><header><button id="sound"></button><button id="return"></button><div id="portrait"><img id="muse" alt=""></div><div id="copy"><h1 aria-label="Arcana"><svg aria-hidden="true" viewBox="100 532 700 158" fill="url(#gold)"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#e4b576"/><stop offset=".44" stop-color="#fff0c6"/><stop offset="1" stop-color="#d89f5b"/></linearGradient>
 <path id="star" d="M0-18 Q1-1 12 0 Q1 1 0 18 Q-1 1-12 0 Q-1-1 0-18"/>
 <path id="A" fill-rule="evenodd" d="M0 100V98Q8 98 12 88L49-2H52L89 88Q93 98 101 98V100H65V98Q79 98 74 87L65 65H26L17 88Q13 98 27 98V100ZM28 60H63L46 17Z"/>
@@ -243,7 +243,10 @@ let link=m*n<0?(m<0?'A pause can prepare you for action. What would tell you it 
 return '<h2>The thread of your reading</h2><p>'+(ids.length===2?a+' invites you to '+x+'. To bring that theme into daily life, '+b+' suggests a practical step. Try to '+y+'.':a+' suggests that in the past you needed to '+x+'. Now '+b+' invites you to '+y+'. One possible path with '+c+' is to '+z+'.')+'</p><p>'+link+'</p><p>How could learning to '+(z?x:y)+' help you '+(z||x)+'?</p>'
 }
 function phaseHint(phase,intent,action){
-return '<span class="phase"><small>✧ '+phase+'</small><em>'+intent+'</em><strong>'+action+'</strong></span>'
+return '<span class="phase"><small role="heading" aria-level="2">✧ '+phase+'</small><em>'+intent+'</em><strong>'+action+'</strong></span>'
+}
+function pairHint(step,label,intent,action){
+return phaseHint(label,intent,action)+(step?'<img id="hiddenCard" alt="" src="'+pics[78]+'">':'')
 }
 function enRender(){
 document.documentElement.lang='en';$('#muse').alt='Curls and braids in the moonlight';
@@ -251,8 +254,8 @@ $('nav').innerHTML=['A Sign','The Unseen & the Seen','Past · Present · Future'
 $('#reset').textContent='Shuffle again';$('footer').textContent='78 cards  ✧  A reading for reflection';
 const k=chosen.length,done=k===mode,labels=[[],['Your card'],['The Unseen — Energy','The Seen — Action'],['Past','Present','Possible future']][mode];
 let hint='Tap a card to enlarge it';
-if(!done&&mode===1)hint='Take a deep breath and choose a card for guidance on your day or a particular situation.';
-if(mode===2)hint=done?'Read the cards together. What action feels right for the energy you recognise in your situation?<small>Tap a card to enlarge it</small>':(k?'<img id="hiddenCard" alt="" src="'+pics[78]+'">':'')+'<span class="pair"><small>'+(k+1)+' / 2　'+labels[k]+'</small>'+(k?'Keep your situation in mind. Ask yourself “How can I turn this energy into action?”<strong>Choose a Minor Arcana card. It shows how this energy takes shape in everyday life and suggests a way to act on it.</strong>':'Think of a situation. Ask yourself “What do I need to understand?”<strong>Choose a Major Arcana card. It reveals the energy surrounding this situation, the hidden influences at work and the lesson that deserves your attention.</strong>')+'</span>';
+if(!done&&mode===1)hint=phaseHint('A Sign','Take a deep breath.','Choose a card for guidance on your day or a particular situation.');
+if(mode===2)hint=done?'Read the cards together. What action feels right for the energy you recognise in your situation?<small>Tap a card to enlarge it</small>':pairHint(k,labels[k],...(k?["Keep your situation in mind. Ask yourself “How can I turn this energy into action?”","Choose a Minor Arcana card. It shows how this energy takes shape in everyday life and suggests a way to act on it."]:["Think of a situation. Ask yourself “What do I need to understand?”","Choose a Major Arcana card. It reveals the energy surrounding this situation, the hidden influences at work and the lesson that deserves your attention."]));
 if(!done&&mode===3)hint=phaseHint(['Past','Present','Future'][k],['Think about what you want to understand. It might be your journey, a particular situation or a connection with someone. Take a deep breath and let your intuition guide your choices.','Keep your intention in mind.','Trust your intuition.'][k],['Choose the first card to explore the influences of the past.','Choose the second card to reveal the energies at work in the present.','Choose the last card to explore the paths that may open up ahead.'][k]);
 $('#hint').innerHTML=hint;paintSpread(done,labels)
 }
@@ -263,7 +266,7 @@ $('#reset').textContent=t('Embaralhar de novo','Перемешать занов�
 $('footer').textContent=t('78 cartas  ✧  Uma leitura para reflexão','78 карт  ✧  Расклад для размышления');
 let done=chosen.length===mode,labels=mode===1?[t('Sua carta','Ваша карта')]:mode===2?t(['O Invisível — Energia','O Visível — Ação'],['Невидимое — Энергия','Видимое — Действие']):t(['Passado','Presente','Futuro possível'],['Прошлое','Настоящее','Возможное будущее']);
 $('#hint').textContent=done?t('Toque na imagem para ampliar','Нажмите на карту, чтобы увеличить'):t('Escolha uma carta','Выберите карту')+'  ·  '+labels[chosen.length];
-if(!done&&mode===1)$('#hint').textContent=t('Respire fundo e escolha uma carta pra orientar seu dia ou uma situação.','Сделайте глубокий вдох и выберите карту, чтобы получить подсказку на день или прояснить ситуацию.');
+if(!done&&mode===1)$('#hint').innerHTML=phaseHint(t('Um Sinal','Знак'),t('Respire fundo.','Сделайте глубокий вдох.'),t('Escolha uma carta pra orientar seu dia ou uma situação.','Выберите карту, чтобы получить подсказку на день или прояснить ситуацию.'));
 if(!done&&mode===3){
 const step=chosen.length;
 const opening=t('Pense naquilo que deseja compreender. Pode ser sua jornada, uma situação ou um vínculo com alguém. Respire fundo e deixe que sua intuição guie suas escolhas.','Подумайте о том, что вам хочется понять. Это может быть ваш жизненный путь, конкретная ситуация или отношения с кем-то. Сделайте глубокий вдох и позвольте интуиции направлять ваш выбор.');
@@ -286,7 +289,7 @@ t('Leia as cartas juntas. Que ação combina com a energia que você reconhece n
 const steps=[
 t('Escolha um Arcano Maior. Ele revela a energia que envolve essa situação, as influências ocultas e o aprendizado que merece sua atenção.','Выберите старший аркан. Он раскрывает энергию ситуации, скрытые влияния и урок, который заслуживает вашего внимания.'),
 t('Escolha um Arcano Menor. Ele mostra como essa energia se manifesta no cotidiano e sugere um caminho possível para agir.','Выберите младший аркан. Он показывает, как эта энергия проявляется в повседневной жизни, и подсказывает, как можно поступить.')];
-$('#hint').innerHTML=step===2?prompts[2]+'<small>'+t('Toque em uma carta para ampliar','Нажмите на карту, чтобы увеличить')+'</small>':(step?'<img id="hiddenCard" alt="" src="'+pics[78]+'">':'')+'<span class="pair"><small>'+(step+1)+' / 2　'+labels[step]+'</small>'+prompts[step]+'<strong>'+steps[step]+'</strong></span>';
+$('#hint').innerHTML=step===2?prompts[2]+'<small>'+t('Toque em uma carta para ampliar','Нажмите на карту, чтобы увеличить')+'</small>':pairHint(step,labels[step],prompts[step],steps[step]);
 }
 paintSpread(done,labels)} function paintSpread(done,labels){endingWords(done);let spread=$('#spread');spread.innerHTML='';spread.style.display=done?'none':'';
 if(!done)pool.slice(0,12).forEach((id,i)=>{let b=document.createElement('button'),k=i-5.5;b.style.cssText='--x:'+(-100*k)+'%;--y:'+(k*k)+'px;--r:'+(k*2)+'deg';b.innerHTML='<img src="'+pics[78]+'" alt="'+(ru===2?'Card ':t('Carta ','Карта '))+(i+1)+'">';b.onclick=()=>{if(!b.isConnected)return;chosen.push(id);draw()};spread.append(b)});
